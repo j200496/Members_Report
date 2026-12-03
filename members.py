@@ -29,7 +29,7 @@ def create_pdf_report(dataframe, charts, summary_tables, report_scope):
     styles.add(ParagraphStyle(name="TableCell", parent=styles["BodyText"], fontSize=7, leading=8))
     story = [
         Paragraph("Reporte de votantes inscritos", styles["ReportTitle"]),
-        Paragraph(f"Alcance: {report_scope} | Generado: {datetime.now():%Y-%m-%d %H:%M}", styles["Normal"]),
+        Paragraph(f"Alcance: {report_scope} | Generado por el ing. Joel Diaz, Fecha: {datetime.now():%Y-%m-%d %H:%M}", styles["Normal"]),
         Spacer(1, 8),
     ]
 
@@ -179,6 +179,35 @@ if data is not None:
     figterr.update_layout(yaxis={'categoryorder':'total ascending'})
     st.header("Votantes por territorios", divider="green", text_alignment="center")
     st.plotly_chart(figterr, use_container_width=True)
+   
+    circ1 = df["Territorio"].astype(str).str.contains(r"circ(?:unscripci[oó]n)?\.?\s*1\b", case=False, regex=True).sum()
+    circ2 = df["Territorio"].astype(str).str.contains(r"circ(?:unscripci[oó]n)?\.?\s*2\b", case=False, regex=True).sum()
+    circ3 = df["Territorio"].astype(str).str.contains(r"circ(?:unscripci[oó]n)?\.?\s*3\b", case=False, regex=True).sum()
+
+
+    df_circ = pd.DataFrame({
+    "Circunscripciones": ["Circ1", "Circ2", "Circ3"],
+    "Votantes": [circ1, circ2, circ3]
+    })
+
+    fig2 = px.bar(
+    df_circ,
+    x="Circunscripciones",
+    y="Votantes",
+    orientation="v",
+    text="Votantes",
+    title="Total de votantes por circunscripciones",
+    color_discrete_sequence=["green"]
+    )
+
+  
+    
+    fig2.update_layout(xaxis={'categoryorder': 'total ascending'})
+    st.header("Votantes por circunscripciones", divider="green", text_alignment="center")
+    st.plotly_chart(fig2, use_container_width=True, key="chart_circunscripciones")
+
+
+
 
     # Sección 2: Reportes por Líderes / Usuarios
     fig = px.bar(
@@ -271,7 +300,7 @@ if data is not None:
         ("Votantes por territorios", figterr),
         ("Top 5 coordinadores con más votantes", fig),
         #("Distribución de votantes por edad", colu2.fig1),
-        #("Porcentaje de votantes por género", colu1.fig2),
+        ("Votantes por circunscripciones", fig2),
         ("Votantes por género y territorio", fig3),
         ("Votantes por género y coordinador", fig4),
     ]
